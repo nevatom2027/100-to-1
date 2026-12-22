@@ -3,13 +3,15 @@ const blockedPlayerNamePhrases = new Set(["блять сука","вот это �
 
 function isBlockedZhmikhName(name) {
   const similarLetters = { x: 'х', h: 'х', m: 'м', y: 'ы', i: 'и', e: 'е', μ: 'м', χ: 'х', х: 'х' };
-  const compact = name.normalize('NFKD').toLowerCase().replace(/[^\p{L}]/gu, '')
-    .replace(/zh/g, 'ж').replace(/[bьъƅƄ][ilıіӏ]/gu, 'ы').replace(/[xmhyieμχх]/gu, letter => similarLetters[letter]);
+  const compact = name.normalize('NFKD').toLowerCase().replace(/z\u030c/gu, 'ж').replace(/[^\p{L}]/gu, '')
+    .replace(/zh|[ʐʒ]/gu, 'ж').replace(/kh|ch/g, 'х').replace(/[bьъƅƄ][ilıіӏ]/gu, 'ы').replace(/[xmhyieμχх]/gu, letter => similarLetters[letter]);
   return /ж+м+[ыиэе]+х+/u.test(compact);
 }
 
 function isValidPlayerName(name) {
   if (name.length > 120 || !/^\p{L}[\p{L}\p{M}'’.-]*(?: \p{L}[\p{L}\p{M}'’.-]*)+$/u.test(name)) return false;
+  const wordsBySpace = name.normalize('NFKC').split(' ');
+  if (wordsBySpace.some(word => /\p{Script=Cyrillic}/u.test(word) && /\p{Script=Latin}/u.test(word))) return false;
   if (isBlockedZhmikhName(name)) return false;
   const normalized = name.toLowerCase().replace(/ё/g, 'е');
   const words = normalized.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
