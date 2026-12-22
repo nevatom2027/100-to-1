@@ -1710,6 +1710,7 @@ function startLocalClock(remaining = gameplay.roundTime) {
   if (!input.disabled) input.focus({ preventScroll: true });
 }
 
+const portraitMode=matchMedia('(max-aspect-ratio: 5/3), (max-width: 760px), (max-width: 950px) and (max-height: 520px)');
 const ROOM_URL = './assets/tv-room.webp';
 // Cache the decoded room and its pre-filtered backdrop, not a live CSS blur.
 const ROOM_SOFT_URL = './assets/tv-room-soft.webp';
@@ -1717,9 +1718,13 @@ function tvImage(url) {
   const img = new Image(); img.decoding = 'async'; img.src = url;
   return img.decode().then(() => img);
 }
-const tvImages = Promise.all([tvImage(ROOM_URL),tvImage(ROOM_SOFT_URL)]).catch(()=>null);
+let tvImages;
 const CRT_NOISE_URLS = ['./assets/tv-static-1.png', './assets/tv-static-2.png', './assets/tv-static-3.png'];
-const crtNoiseImages=Promise.all(CRT_NOISE_URLS.map(tvImage)).catch(()=>null);
+let crtNoiseImages;
+function loadTvTransition(){
+  tvImages ??= Promise.all([tvImage(ROOM_URL),tvImage(ROOM_SOFT_URL)]).catch(()=>null);
+  crtNoiseImages ??= Promise.all(CRT_NOISE_URLS.map(tvImage)).catch(()=>null);
+}
 let tvRoomCache = null;
 function tvRoomGeometry(W,H){
   const ratio=1672/941,portrait=W/H<1.25;
@@ -1752,6 +1757,8 @@ function prepareTvRoom(W,H,images){
   tvRoomCache={W,H,geo,canvas};return tvRoomCache;
 }
 function warmTvRoom(){
+  if(portraitMode.matches || reducedFlips.matches)return;
+  loadTvTransition();
   tvImages.then(images=>{if(images)prepareTvRoom(document.documentElement.clientWidth,window.innerHeight,images);}).catch(()=>{});
 }
 // Prepare off the interaction path; resize invalidates the cache only when needed.
@@ -1810,6 +1817,7 @@ async function animateScreen(swap, prepare, resetScroll) {
   let swapped = false;
   let room;
   try {
+    loadTvTransition();
     const images = await tvImages;
     if (!images) { swapped = swap(await prepare()) !== false; return; }
     const {geo:{photoW,photoH,photoX,photoY,aperture,scale,screen},canvas}=prepareTvRoom(W,H,images);
@@ -2105,7 +2113,6 @@ byId('restart').addEventListener('click', async () => {
 byId('leaderboard-retry').addEventListener('click', saveResult);
 
 // Four-point projective mapping. Coordinates are normalized to the original photograph.
-const portraitMode=matchMedia('(max-aspect-ratio: 5/3), (max-width: 760px), (max-width: 950px) and (max-height: 520px)');
 const stage=document.querySelector('.studio-stage');
 for(const button of stage.querySelectorAll('.tree-garland-button')){
  button.addEventListener('click',()=>{
