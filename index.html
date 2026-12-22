@@ -187,11 +187,11 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 
 .tour-card h2{font-size:21px;line-height:1.15;margin:7px 0 8px;color:#fff3d8;}
 .tour-card p{font-size:15px;line-height:1.45;color:#e6edf3;margin:0 0 16px;}
-.tour-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.tour-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;}.tour-back{min-height:42px;padding:4px 6px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;font:700 13px Arial,sans-serif;}.tour-actions:has(.tour-back:not([hidden])) .tour-dismiss{flex-basis:100%;text-align:left;min-height:26px;}
 .tour-next,.tour-dismiss{min-height:42px;font:700 14px Arial,sans-serif;cursor:pointer;}
 .tour-next{padding:9px 18px;border:1px solid #ffe1a3;border-radius:5px;background:linear-gradient(#ffdf9a,#dca04b);color:#30241a;box-shadow:0 2px 0 #80501b;}
 .tour-dismiss{padding:5px 0;border:0;background:none;color:#c0d3e2;text-decoration:underline;text-underline-offset:3px;}
-.tour-next:focus-visible,.tour-dismiss:focus-visible{outline:2px solid #fff5cd;outline-offset:3px;}
+.tour-next:focus-visible,.tour-dismiss:focus-visible,.tour-back:focus-visible{outline:2px solid #fff5cd;outline-offset:3px;}
 .tour-dots{display:flex;gap:5px;margin-top:12px;}.tour-dots i{width:7px;height:7px;border-radius:50%;background:#6887a0;}.tour-dots i.on{background:#ffcf77;}
 @media (max-aspect-ratio:5/3), (max-width:760px), (max-width:950px) and (max-height:520px){
  .mobile-art .m-head{position:relative;}
@@ -1064,7 +1064,7 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
 </main>
 <aside class="podium podium-right" id="finish-podium"><div class="podium-front"><div class="console-score"><span class="podium-caption">ВАШ СЧЁТ:</span><div class="score-card"><strong id="finish-podium-score">0</strong></div></div><div class="podium-action"><button type="button" class="start-button skip-button" id="restart"><span class="skip-label">Сыграть ещё раз</span><span class="skip-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4-4 4m5-8 4 4-4 4"></path></svg></span></button></div></div></aside>
 </div><!-- /finish-layout -->
-</div><div class="tour-layer" id="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy" hidden=""><svg class="tour-shade" id="tour-shade" aria-hidden="true" viewBox="0 0 1920 920"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1920" height="920"><rect id="tour-mask-base" fill="white" x="0" y="0" width="1920" height="920"></rect><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)" x="0" y="0" width="1920" height="920"></rect><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"></g></svg><section class="tour-card" id="tour-card"><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section></div></div><!-- /camera-scene -->
+</div><div class="tour-layer" id="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy" hidden=""><svg class="tour-shade" id="tour-shade" aria-hidden="true" viewBox="0 0 1920 920"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1920" height="920"><rect id="tour-mask-base" fill="white" x="0" y="0" width="1920" height="920"></rect><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)" x="0" y="0" width="1920" height="920"></rect><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"></g></svg><section class="tour-card" id="tour-card"><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-back" id="tour-back" hidden>← Назад</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section></div></div><!-- /camera-scene -->
 <script src="./gameplay.js?v=22"></script><script>
 const byId = id => document.getElementById(id);
 const start = byId('start-form');
@@ -2188,16 +2188,17 @@ portraitMode.addEventListener('change', fitVisibleAnswers);
 // Keep highlighted elements in their original positions during the guided tour.
 const tourSteps=[
  {title:'Добрый день!',copy:'Это 100 к 1 в НЕВАТОМ. В этой игре нужно угадывать популярные ответы коллег на вопросы.',targets:[]},
- {title:'Время на ответ',copy:'На каждый вопрос даётся ' + (gameplay.roundTime / 1000) + ' секунд. Каждый новый правильный ответ добавляет ' + bonusSeconds + ' секунд. Когда время истечёт, откроются оставшиеся ответы и начнётся переход к следующему вопросу.',targets:['.top-timer']},
- {title:'Игровое табло',copy:'В игре 5 вопросов. Слева — номер текущего вопроса, вверху — его текст. Угадайте 6 самых популярных ответов. Справа отмечаются промахи: после третьей ошибки раунд завершается, а оставшиеся ответы открываются без начисления баллов.',targets:['.board']},
- {title:'История, счёт и пропуск',copy:'На мониторе истории видны ваши ответы за текущий раунд: зелёная галочка — верно, красный крестик — ошибка, жёлтая галочка — повтор. На стойке — общий счёт за игру и кнопка «Пропустить вопрос».',targets:['#game-screen .round-history','.podium-right .podium-front']},
+ {title:'Время на ответ',copy:'На каждый вопрос даётся ' + (gameplay.roundTime / 1000) + ' секунд. Каждый новый правильный ответ добавляет ' + bonusSeconds + ' секунд. Когда время истечёт, вы увидите оставшиеся ответы и сможете перейти к следующему вопросу.',targets:['.top-timer']},
+ {title:'Игровое табло',copy:'Всего в игре 5 вопросов. Ваша задача — угадать 6 самых популярных ответов на каждый вопрос. Если вашего ответа нет в списке, вы получите промах. После трёх промахов раунд завершится.',targets:['.board']},
+ {title:'История, счёт и пропуск',copy:'Справа — история раунда: угаданные ответы, промахи и повторы. На стойке — ваш общий счёт и кнопка «Пропустить вопрос».',targets:['#game-screen .round-history','.podium-right .podium-front']},
  {title:'Как отвечать',copy:'Введите один вариант ответа и нажмите Enter или кнопку со стрелкой. За новый правильный ответ начисляются баллы, а соответствующая планка открывается. Повторный ответ не приносит баллов и не считается ошибкой.',targets:['.entry-row']}
 ];
 let tourIndex=0, tourFrame=0;
-const tourLayer=byId('tour-layer'),tourCard=byId('tour-card'),tourNext=byId('tour-next'),tourDismiss=byId('tour-dismiss');
+const tourLayer=byId('tour-layer'),tourCard=byId('tour-card'),tourNext=byId('tour-next'),tourDismiss=byId('tour-dismiss'),tourBack=byId('tour-back');
 const svgNS='http://www.w3.org/2000/svg';
 function tourRects(){return tourSteps[tourIndex].targets.map(sel=>document.querySelector(sel)).filter(Boolean).map(el=>el.getBoundingClientRect());}
 function showTourStep(){
+ tourBack.hidden=tourIndex===0;
  const step=tourSteps[tourIndex];byId('tour-title').textContent=step.title;byId('tour-copy').textContent=step.copy;tourNext.textContent=tourIndex===tourSteps.length-1?'К игре →':'Далее →';
  [...byId('tour-dots').children].forEach((el,i)=>el.classList.toggle('on',i===tourIndex));
  // On shorter phones bring the active area into view, without moving the artwork relative to the controls.
@@ -2244,6 +2245,7 @@ function closeTour() {
   startLocalClock(pausedRemaining ?? gameplay.roundTime);
   pausedRemaining = null;
 }
+tourBack.addEventListener('click', () => { if(tourIndex>0){tourIndex--;showTourStep();requestAnimationFrame(positionTour);} });
 tourNext.addEventListener('click', () => {
   if (tourIndex < tourSteps.length - 1) {
     tourIndex++;
@@ -2256,7 +2258,7 @@ rulesButton.addEventListener('click', () => {
   pausedRemaining = Math.max(0, roundDeadline - performance.now());
   openTour(pausedRemaining);
 });
-tourLayer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeTour();}if(e.key==='Tab'){e.preventDefault();(document.activeElement===tourNext?tourDismiss:tourNext).focus();}});
+tourLayer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeTour();}if(e.key==='Tab'){e.preventDefault();const controls=tourBack.hidden?[tourDismiss,tourNext]:[tourDismiss,tourBack,tourNext];const i=controls.indexOf(document.activeElement);controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();}});
 function queueTourLayout(){if(!tourActive)return;cancelAnimationFrame(tourFrame);tourFrame=requestAnimationFrame(positionTour);}
 window.addEventListener('resize',queueTourLayout);window.addEventListener('scroll',queueTourLayout,{passive:true});
 window.visualViewport?.addEventListener('resize',queueTourLayout);
