@@ -6,7 +6,7 @@ function isValidPlayerName(name) {
   const normalized = name.toLowerCase().replace(/ё/g, 'е');
   const words = normalized.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
   const compact = normalized.split(' ').map(word => word.replace(/[.'’-]/g, ''));
-  if ([...words, ...compact].some(word => blockedPlayerNameWords.has(word) || /^(?:жмых|пизд|хуесос|долбоеб|долбаеб|далбаеб|ебобо|еблан|пидорас|пидарас|дохуя|нахуй|похуй|уебок|уебан|блядств)/u.test(word))) return false;
+  if ([...words, ...compact].some(word => blockedPlayerNameWords.has(word) || /^(?:ж+м+[ыиэе]+х+|пизд|хуесос|долбоеб|долбаеб|далбаеб|ебобо|еблан|пидорас|пидарас|дохуя|нахуй|похуй|уебок|уебан|блядств)/u.test(word))) return false;
   const phrase = " " + words.join(" ") + " ";
   return ![...blockedPlayerNamePhrases].some(term => phrase.includes(" " + term + " "));
 }
