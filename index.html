@@ -1061,7 +1061,7 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
 <aside class="podium podium-right" id="finish-podium"><div class="podium-front"><div class="console-score"><span class="podium-caption">ВАШ СЧЁТ:</span><div class="score-card"><strong id="finish-podium-score">0</strong></div></div><div class="podium-action"><button type="button" class="start-button skip-button" id="restart"><span class="skip-label">Сыграть ещё раз</span><span class="skip-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4-4 4m5-8 4 4-4 4"></path></svg></span></button></div></div></aside>
 </div><!-- /finish-layout -->
 </div><div class="tour-layer" id="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy" hidden=""><svg class="tour-shade" id="tour-shade" aria-hidden="true" viewBox="0 0 1920 920"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1920" height="920"><rect id="tour-mask-base" fill="white" x="0" y="0" width="1920" height="920"></rect><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)" x="0" y="0" width="1920" height="920"></rect><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"></g></svg><section class="tour-card" id="tour-card"><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-back" id="tour-back" hidden>← Назад</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section></div></div><!-- /camera-scene -->
-<script src="./gameplay.js?v=22"></script><script>
+<script src="./gameplay.js?v=22"></script><script src="./name-filter.js"></script><script>
 const byId = id => document.getElementById(id);
 const start = byId('start-form');
 const nameInput = byId('player-name');
@@ -1281,8 +1281,8 @@ byId('new-player').addEventListener('click', () => startRankedGame('new'));
 async function startRankedGame(choice = '') {
   if (busy) return;
   const name = nameInput.value.normalize('NFC').trim().replace(/\s+/g, ' ');
-  if (name.length > 120 || !/^\p{L}[\p{L}\p{M}'’.-]*(?: \p{L}[\p{L}\p{M}'’.-]*)+$/u.test(name)) {
-    welcomeStatus.textContent = 'Введите корректные фамилию и имя.';
+  if (!isValidPlayerName(name)) {
+    welcomeStatus.textContent = 'Введите корректное имя.';
     nameInput.setAttribute('aria-invalid', 'true');
     nameInput.focus();
     return;
